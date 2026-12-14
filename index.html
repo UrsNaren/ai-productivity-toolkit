@@ -11,64 +11,82 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#202435}
 header{background:#25213c;color:white;padding:28px 8%;text-align:center}
 header h1{margin:0 0 8px;font-size:28px}
 header p{margin:0;color:#c9c5df}
-main{max-width:850px;margin:35px auto;padding:0 20px}
-.card{background:white;padding:25px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 20px #2024350c}
+main{max-width:850px;margin:30px auto;padding:0 18px}
+.card{background:white;padding:24px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 20px #2024350c}
 h2{font-size:19px;margin-top:0}
-label{display:block;font-weight:600;margin:17px 0 8px}
+label{display:block;font-weight:600;margin:15px 0 8px}
 input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font:inherit;background:white}
-textarea{min-height:90px;resize:vertical}
-button{background:#7935c7;color:white;border:0;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:15px}
+textarea{min-height:110px;resize:vertical}
+button{background:#7935c7;color:white;border:0;padding:12px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:12px}
 button:hover{opacity:.88}
-.output{background:#f5f3fa;padding:15px;border-radius:8px;white-space:pre-wrap;min-height:60px;overflow-wrap:anywhere}
+.output{background:#f5f3fa;padding:15px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:65px;line-height:1.6}
+.secondary{background:#eae5f3;color:#39245b;margin-left:6px}
 .muted{color:#777;font-size:13px}
 footer{text-align:center;padding:25px;color:#777;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>Creator Toolkit</h1>
-<p>Simple tools for smarter YouTube content planning</p>
+<p>Simple tools for smarter YouTube content creation</p>
 </header>
 
 <main>
-<section class="card">
-<h2>YouTube Content Planner</h2>
-<p class="muted">Create a content brief for your next video.</p>
 
-<label for="topic">Video Topic</label>
-<input id="topic" placeholder="Enter your video topic">
+<section class="card">
+<h2>YouTube Content Details</h2>
+<p class="muted">Enter your video details to generate content ideas.</p>
+
+<label for="topic">Video Topic *</label>
+<input id="topic" placeholder="Example: Interesting facts about Lord Shiva">
 
 <label for="language">Content Language</label>
 <select id="language">
-<option>Telugu</option>
-<option>English</option>
-<option>Hindi</option>
-<option>Tenglish</option>
+<option value="English">English</option>
+<option value="Telugu">Telugu</option>
+<option value="Hindi">Hindi</option>
+<option value="Tenglish">Tenglish</option>
 </select>
 
 <label for="type">Video Type</label>
 <select id="type">
-<option>YouTube Short</option>
+<option>YouTube Shorts</option>
 <option>Long-form Video</option>
 <option>Educational Video</option>
 <option>Reaction Video</option>
+<option>Devotional Video</option>
 </select>
 
 <label for="audience">Target Audience</label>
-<input id="audience" placeholder="e.g. Telugu audience">
+<input id="audience" placeholder="Example: Telugu audience">
 
-<label for="notes">Additional Notes</label>
-<textarea id="notes" placeholder="Write your ideas here..."></textarea>
+<label for="keywords">Keywords (optional)</label>
+<input id="keywords" placeholder="Example: Shiva, mythology, facts">
 
-<button onclick="generateBrief()">Create Content Brief</button>
+<button onclick="generate()">Generate Content</button>
 </section>
 
 <section class="card">
-<h2>Your Content Brief</h2>
-<div id="output" class="output">Your generated content brief will appear here.</div>
-<button onclick="copyBrief()">Copy Brief</button>
-<p id="status" class="muted"></p>
+<h2>1. YouTube Title Ideas</h2>
+<div id="titles" class="output">Your title ideas will appear here.</div>
+<button onclick="copyOutput('titles')">Copy Titles</button>
 </section>
+
+<section class="card">
+<h2>2. YouTube Description</h2>
+<div id="description" class="output">Your description will appear here.</div>
+<button onclick="copyOutput('description')">Copy Description</button>
+</section>
+
+<section class="card">
+<h2>3. YouTube Hashtags</h2>
+<div id="hashtags" class="output">Your hashtags will appear here.</div>
+<button onclick="copyOutput('hashtags')">Copy Hashtags</button>
+</section>
+
+<p id="status" class="muted"></p>
+
 </main>
 
 <footer>
@@ -76,48 +94,131 @@ Creator Toolkit · An open-source project by UrsNaren
 </footer>
 
 <script>
-function generateBrief(){
+function generate(){
 const topic=document.getElementById('topic').value.trim();
 const language=document.getElementById('language').value;
 const type=document.getElementById('type').value;
 const audience=document.getElementById('audience').value.trim();
-const notes=document.getElementById('notes').value.trim();
+const keywords=document.getElementById('keywords').value.trim();
 
 if(!topic){
 document.getElementById('status').textContent='Please enter a video topic.';
+document.getElementById('topic').focus();
 return;
 }
 
-const brief=`YOUTUBE CONTENT BRIEF
+const clean=topic.replace(/[.!?]+$/,'');
+const words=clean.split(/\s+/);
+const short=words.length>9?words.slice(0,9).join(' '):clean;
 
-Topic: ${topic}
-Language: ${language}
-Video Type: ${type}
-Target Audience: ${audience || 'Not specified'}
+let titleList=[
+clean,
+`Everything You Need to Know About ${short}`,
+`The Truth About ${short}`,
+`5 Interesting Facts About ${short}`,
+`Why Is ${short} So Important?`
+];
 
-Additional Notes:
-${notes || 'None'}
-
-CONTENT OBJECTIVES:
-1. Create an engaging opening hook.
-2. Keep the content relevant to the target audience.
-3. Structure the video clearly.
-4. End with a memorable takeaway.
-5. Include an appropriate call to action.`;
-
-document.getElementById('output').textContent=brief;
-document.getElementById('status').textContent='Content brief created successfully!';
+if(type==='YouTube Shorts'){
+titleList=[
+`${short} - Explained in Seconds!`,
+`Did You Know This About ${short}?`,
+`The Amazing Story of ${short}`,
+`One Interesting Fact About ${short}`,
+`You Won't Believe This About ${short}`
+];
 }
 
-async function copyBrief(){
-const text=document.getElementById('output').textContent;
+if(language==='Telugu'){
+titleList=[
+`${clean} - ఆసక్తికరమైన విషయాలు`,
+`${clean} గురించి మీకు తెలుసా?`,
+`${clean} వెనుక ఉన్న అసలు విషయం`,
+`${clean} - తెలుసుకోవాల్సిన విషయాలు`,
+`${clean} కథ ఏమిటి?`
+];
+}
+
+if(language==='Tenglish'){
+titleList=[
+`${clean} gurinchi meeku telusa?`,
+`${clean} - Interesting Facts`,
+`${clean} venuka unna nijam`,
+`${clean} story explained`,
+`${clean} gurinchi telusukundam`
+];
+}
+
+if(language==='Hindi'){
+titleList=[
+`${clean} के बारे में रोचक तथ्य`,
+`${clean} की असली कहानी`,
+`${clean} के बारे में क्या आप जानते हैं?`,
+`${clean} का रहस्य`,
+`${clean} - पूरी जानकारी`
+];
+}
+
+const descriptionText=
+`${clean}
+
+In this ${type.toLowerCase()}, we explore ${clean} in an interesting and informative way.
+
+${keywords ? 'Topics covered: '+keywords+'.' : ''}
+
+If you enjoyed this video:
+- Like the video
+- Share it with your friends
+- Subscribe for more content
+
+${audience ? 'Created for: '+audience : ''}
+
+#YouTube #ContentCreator #${slug(clean)}`;
+
+let hashtagList=[
+'#YouTube',
+'#YouTubeShorts',
+'#ContentCreation',
+'#InterestingFacts',
+'#Knowledge'
+];
+
+if(keywords){
+hashtagList=hashtagList.concat(
+keywords.split(',').map(x=>'#'+slug(x.trim()))
+);
+}
+
+hashtagList=hashtagList.concat(
+clean.split(/\s+/).slice(0,4).map(x=>'#'+slug(x))
+);
+
+hashtagList=[...new Set(hashtagList)].filter(x=>x.length>1);
+
+document.getElementById('titles').textContent=
+titleList.map((t,i)=>(i+1)+'. '+t).join('\n\n');
+
+document.getElementById('description').textContent=descriptionText;
+
+document.getElementById('hashtags').textContent=hashtagList.join(' ');
+
+document.getElementById('status').textContent='Content generated successfully!';
+}
+
+function slug(text){
+return text.replace(/[^a-zA-Z0-9]/g,'');
+}
+
+async function copyOutput(id){
+const text=document.getElementById(id).textContent;
 try{
 await navigator.clipboard.writeText(text);
 document.getElementById('status').textContent='Copied successfully!';
-}catch(error){
-document.getElementById('status').textContent='Please select and copy the text manually.';
+}catch(e){
+document.getElementById('status').textContent='Please select and copy manually.';
 }
 }
 </script>
+
 </body>
 </html>
