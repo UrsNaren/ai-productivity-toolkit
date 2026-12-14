@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creator Toolkit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#202435}
+header{background:#25213c;color:white;padding:28px 8%;text-align:center}
+header h1{margin:0 0 8px;font-size:28px}
+header p{margin:0;color:#c9c5df}
+main{max-width:850px;margin:35px auto;padding:0 20px}
+.card{background:white;padding:25px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 20px #2024350c}
+h2{font-size:19px;margin-top:0}
+label{display:block;font-weight:600;margin:17px 0 8px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font:inherit;background:white}
+textarea{min-height:90px;resize:vertical}
+button{background:#7935c7;color:white;border:0;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:15px}
+button:hover{opacity:.88}
+.output{background:#f5f3fa;padding:15px;border-radius:8px;white-space:pre-wrap;min-height:60px;overflow-wrap:anywhere}
+.muted{color:#777;font-size:13px}
+footer{text-align:center;padding:25px;color:#777;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Creator Toolkit</h1>
+<p>Simple tools for smarter YouTube content planning</p>
+</header>
+
+<main>
+<section class="card">
+<h2>YouTube Content Planner</h2>
+<p class="muted">Create a content brief for your next video.</p>
+
+<label for="topic">Video Topic</label>
+<input id="topic" placeholder="Enter your video topic">
+
+<label for="language">Content Language</label>
+<select id="language">
+<option>Telugu</option>
+<option>English</option>
+<option>Hindi</option>
+<option>Tenglish</option>
+</select>
+
+<label for="type">Video Type</label>
+<select id="type">
+<option>YouTube Short</option>
+<option>Long-form Video</option>
+<option>Educational Video</option>
+<option>Reaction Video</option>
+</select>
+
+<label for="audience">Target Audience</label>
+<input id="audience" placeholder="e.g. Telugu audience">
+
+<label for="notes">Additional Notes</label>
+<textarea id="notes" placeholder="Write your ideas here..."></textarea>
+
+<button onclick="generateBrief()">Create Content Brief</button>
+</section>
+
+<section class="card">
+<h2>Your Content Brief</h2>
+<div id="output" class="output">Your generated content brief will appear here.</div>
+<button onclick="copyBrief()">Copy Brief</button>
+<p id="status" class="muted"></p>
+</section>
+</main>
+
+<footer>
+Creator Toolkit · An open-source project by UrsNaren
+</footer>
+
+<script>
+function generateBrief(){
+const topic=document.getElementById('topic').value.trim();
+const language=document.getElementById('language').value;
+const type=document.getElementById('type').value;
+const audience=document.getElementById('audience').value.trim();
+const notes=document.getElementById('notes').value.trim();
+
+if(!topic){
+document.getElementById('status').textContent='Please enter a video topic.';
+return;
+}
+
+const brief=`YOUTUBE CONTENT BRIEF
+
+Topic: ${topic}
+Language: ${language}
+Video Type: ${type}
+Target Audience: ${audience || 'Not specified'}
+
+Additional Notes:
+${notes || 'None'}
+
+CONTENT OBJECTIVES:
+1. Create an engaging opening hook.
+2. Keep the content relevant to the target audience.
+3. Structure the video clearly.
+4. End with a memorable takeaway.
+5. Include an appropriate call to action.`;
+
+document.getElementById('output').textContent=brief;
+document.getElementById('status').textContent='Content brief created successfully!';
+}
+
+async function copyBrief(){
+const text=document.getElementById('output').textContent;
+try{
+await navigator.clipboard.writeText(text);
+document.getElementById('status').textContent='Copied successfully!';
+}catch(error){
+document.getElementById('status').textContent='Please select and copy the text manually.';
+}
+}
+</script>
+</body>
+</html>
