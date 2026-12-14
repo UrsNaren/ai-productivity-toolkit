@@ -94,116 +94,78 @@ Creator Toolkit · An open-source project by UrsNaren
 </footer>
 
 <script>
-function generate(){
-const topic=document.getElementById('topic').value.trim();
-const language=document.getElementById('language').value;
-const type=document.getElementById('type').value;
-const audience=document.getElementById('audience').value.trim();
-const keywords=document.getElementById('keywords').value.trim();
 
-if(!topic){
-document.getElementById('status').textContent='Please enter a video topic.';
-document.getElementById('topic').focus();
-return;
+async function generate(){
+  const topic=document.getElementById('topic').value.trim();
+  const language=document.getElementById('language').value;
+  const type=document.getElementById('type').value;
+  const audience=document.getElementById('audience').value.trim();
+  const keywords=document.getElementById('keywords').value.trim();
+
+  const status=document.getElementById('status');
+
+  if(!topic){
+    status.textContent='Please enter a video topic.';
+    return;
+  }
+
+  status.textContent='AI is generating your content. Please wait...';
+
+  try{
+    const response=await fetch(
+      'https://creator-toolkit-api.spyro-naren.workers.dev/',
+      {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          topic,language,type,audience,keywords
+        })
+      }
+    );
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'AI generation failed.');
+    }
+
+    const result=data.result;
+
+    function extract(start,end){
+      const pattern=new RegExp(
+        start+'\\s*[:\\-]*\\s*([\\s\\S]*?)(?='+end+'\\s*[:\\-]*|$)',
+        'i'
+      );
+      const match=result.match(pattern);
+      return match ? match[1].trim() : '';
+    }
+
+    const titles=extract(
+      '(?:1[.)]?\\s*)?(?:YouTube\\s+)?Titles?',
+      '(?:2[.)]?\\s*)?(?:YouTube\\s+)?Description'
+    );
+
+    const description=extract(
+      '(?:2[.)]?\\s*)?(?:YouTube\\s+)?Description',
+      '(?:3[.)]?\\s*)?(?:YouTube\\s+)?Hashtags?'
+    );
+
+    const hashtags=extract(
+      '(?:3[.)]?\\s*)?(?:YouTube\\s+)?Hashtags?',
+      'END'
+    );
+
+    document.getElementById('titles').textContent=titles || result;
+    document.getElementById('description').textContent=description || 'See the complete AI response in the Titles section.';
+    document.getElementById('hashtags').textContent=hashtags || 'See the complete AI response in the Titles section.';
+
+    status.textContent='AI content generated successfully!';
+
+  }catch(error){
+    status.textContent='Error: '+error.message;
+  }
 }
 
-const clean=topic.replace(/[.!?]+$/,'');
-const words=clean.split(/\s+/);
-const short=words.length>9?words.slice(0,9).join(' '):clean;
-
-let titleList=[
-clean,
-`Everything You Need to Know About ${short}`,
-`The Truth About ${short}`,
-`5 Interesting Facts About ${short}`,
-`Why Is ${short} So Important?`
-];
-
-if(type==='YouTube Shorts'){
-titleList=[
-`${short} - Explained in Seconds!`,
-`Did You Know This About ${short}?`,
-`The Amazing Story of ${short}`,
-`One Interesting Fact About ${short}`,
-`You Won't Believe This About ${short}`
-];
-}
-
-if(language==='Telugu'){
-titleList=[
-`${clean} - ఆసక్తికరమైన విషయాలు`,
-`${clean} గురించి మీకు తెలుసా?`,
-`${clean} వెనుక ఉన్న అసలు విషయం`,
-`${clean} - తెలుసుకోవాల్సిన విషయాలు`,
-`${clean} కథ ఏమిటి?`
-];
-}
-
-if(language==='Tenglish'){
-titleList=[
-`${clean} gurinchi meeku telusa?`,
-`${clean} - Interesting Facts`,
-`${clean} venuka unna nijam`,
-`${clean} story explained`,
-`${clean} gurinchi telusukundam`
-];
-}
-
-if(language==='Hindi'){
-titleList=[
-`${clean} के बारे में रोचक तथ्य`,
-`${clean} की असली कहानी`,
-`${clean} के बारे में क्या आप जानते हैं?`,
-`${clean} का रहस्य`,
-`${clean} - पूरी जानकारी`
-];
-}
-
-const descriptionText=
-`${clean}
-
-In this ${type.toLowerCase()}, we explore ${clean} in an interesting and informative way.
-
-${keywords ? 'Topics covered: '+keywords+'.' : ''}
-
-If you enjoyed this video:
-- Like the video
-- Share it with your friends
-- Subscribe for more content
-
-${audience ? 'Created for: '+audience : ''}
-
-#YouTube #ContentCreator #${slug(clean)}`;
-
-let hashtagList=[
-'#YouTube',
-'#YouTubeShorts',
-'#ContentCreation',
-'#InterestingFacts',
-'#Knowledge'
-];
-
-if(keywords){
-hashtagList=hashtagList.concat(
-keywords.split(',').map(x=>'#'+slug(x.trim()))
-);
-}
-
-hashtagList=hashtagList.concat(
-clean.split(/\s+/).slice(0,4).map(x=>'#'+slug(x))
-);
-
-hashtagList=[...new Set(hashtagList)].filter(x=>x.length>1);
-
-document.getElementById('titles').textContent=
-titleList.map((t,i)=>(i+1)+'. '+t).join('\n\n');
-
-document.getElementById('description').textContent=descriptionText;
-
-document.getElementById('hashtags').textContent=hashtagList.join(' ');
-
-document.getElementById('status').textContent='Content generated successfully!';
-}
 
 function slug(text){
 return text.replace(/[^a-zA-Z0-9]/g,'');
